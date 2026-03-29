@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internship Tracker — DS / AI / ML / CS</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --blue: #58a6ff;
+    --green: #3fb950;
+    --gold: #d29922;
+    --red: #f85149;
+    --purple: #a371f7;
+    --teal: #39d353;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .site-title { font-size: 1.3rem; font-weight: 800; }
+  .site-title span { color: var(--blue); }
+  .updated { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .filter-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .filter-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--blue); color: var(--blue); background: rgba(88,166,255,0.08); }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .urgent-banner {
+    background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .urgent-banner h3 { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+  .urgent-banner p { font-size: 0.82rem; opacity: 0.85; }
+  .urgent-btn { background: white; color: #991b1b; padding: 10px 18px; border-radius: 10px; font-weight: 800; font-size: 0.84rem; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
+
+  .section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 28px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .job-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .job-card:hover { border-color: #58a6ff55; }
+  .job-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .job-company { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+  .job-title { font-size: 0.97rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .job-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag { font-size: 0.7rem; font-weight: 600; padding: 2px 9px; border-radius: 12px; }
+  .tag-loc { background: rgba(88,166,255,0.1); color: var(--blue); }
+  .tag-pay { background: rgba(63,185,80,0.1); color: var(--green); }
+  .tag-deadline { background: rgba(248,81,73,0.15); color: var(--red); }
+  .tag-rolling { background: rgba(210,153,34,0.12); color: var(--gold); }
+  .tag-remote { background: rgba(163,113,247,0.12); color: var(--purple); }
+  .job-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+  .apply-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--blue); color: #0d1117; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; text-decoration: none; }
+  .apply-btn:hover { opacity: 0.85; }
+
+  .aggregator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .agg-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-decoration: none; color: var(--text); transition: border-color 0.15s; }
+  .agg-card:hover { border-color: var(--blue); }
+  .agg-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .agg-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 3px; }
+  .agg-count { font-size: 0.75rem; color: var(--green); font-weight: 600; }
+  .agg-desc { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  @media (max-width: 600px) {
+    .urgent-banner { flex-direction: column; }
+    .job-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="site-title">💼 Internship <span>Tracker</span></div>
+      <div class="updated">Data Science · AI/ML · Computer Science · Research · Last updated: March 29, 2026</div>
+    </div>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterJobs('all')">All</button>
+    <button class="filter-btn" onclick="filterJobs('ai')">AI / ML</button>
+    <button class="filter-btn" onclick="filterJobs('data')">Data Science</button>
+    <button class="filter-btn" onclick="filterJobs('cs')">CS / SWE</button>
+    <button class="filter-btn" onclick="filterJobs('research')">Research / REU</button>
+    <button class="filter-btn" onclick="filterJobs('quant')">Quant</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- URGENT -->
+  <div class="urgent-banner">
+    <div>
+      <div style="font-size:0.7rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; opacity:0.7; margin-bottom:4px;">⚠️ Deadline Tomorrow — Apply Today</div>
+      <h3>Harvard Kempner Institute — AI/ML Research Internship</h3>
+      <p>June 15 – Aug 21, 2026 · Cambridge, MA · Paid · 10 weeks · Work with Harvard CS faculty on cutting-edge AI/ML research</p>
+    </div>
+    <a href="https://kempnerinstitute.harvard.edu/kempner-institute-undergraduate-summer-internship-program-in-ml-research-engineering/" target="_blank" class="urgent-btn">→ Apply Now</a>
+  </div>
+
+  <!-- LIVE TRACKERS -->
+  <div class="section-title">📡 Live Daily Trackers</div>
+  <div class="aggregator-grid">
+    <a href="https://github.com/SimplifyJobs/Summer2026-Internships" target="_blank" class="agg-card">
+      <div class="agg-icon">⚡</div>
+      <div class="agg-name">SimplifyJobs GitHub</div>
+      <div class="agg-count">1,600+ roles</div>
+      <div class="agg-desc">SWE, DS, AI, PM, Quant — updated daily</div>
+    </a>
+    <a href="https://github.com/speedyapply/2026-AI-College-Jobs" target="_blank" class="agg-card">
+      <div class="agg-icon">🤖</div>
+      <div class="agg-name">SpeedyApply AI/ML</div>
+      <div class="agg-count">700+ AI roles</div>
+      <div class="agg-desc">FAANG+, quant, startups — daily updates</div>
+    </a>
+    <a href="https://www.indeed.com/q-data-science-internship-summer-2026-jobs.html" target="_blank" class="agg-card">
+      <div class="agg-icon">🔍</div>
+      <div class="agg-name">Indeed</div>
+      <div class="agg-count">816+ DS listings</div>
+      <div class="agg-desc">Set up email alerts for daily notifications</div>
+    </a>
+    <a href="https://prosple.com/data-science-internships-in-usa" target="_blank" class="agg-card">
+      <div class="agg-icon">🌐</div>
+      <div class="agg-name">Prosple</div>
+      <div class="agg-count">891+ open now</div>
+      <div class="agg-desc">DS & ML filtered by degree level</div>
+    </a>
+    <a href="https://www.linkedin.com/jobs/data-scientist-intern-jobs/" target="_blank" class="agg-card">
+      <div class="agg-icon">💼</div>
+      <div class="agg-name">LinkedIn Jobs</div>
+      <div class="agg-count">6,000+ CS roles</div>
+      <div class="agg-desc">Set job alerts — many actively hiring</div>
+    </a>
+    <a href="https://reufinder.com" target="_blank" class="agg-card">
+      <div class="agg-icon">🔬</div>
+      <div class="agg-name">REU Finder</div>
+      <div class="agg-count">NSF Programs</div>
+      <div class="agg-desc">All funded research programs by field</div>
+    </a>
+  </div>
+
+  <!-- AI / ML -->
+  <div class="section-title" data-section="ai">🤖 AI & Machine Learning</div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">AMD</div>
+    <div class="job-title">Undergraduate ML/AI Engineering Co-Op / Intern 2026</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 San Jose / Santa Clara, CA</span>
+      <span class="tag tag-pay">💰 $64K–$96K/yr</span>
+      <span class="tag tag-rolling">Rolling — apply early</span>
+    </div>
+    <div class="job-desc">Work at the center of the AI ecosystem on projects impacting millions of users worldwide. Summer, Fall, or Co-Op 2026. Strong ML/AI fundamentals required.</div>
+    <a href="https://careers.amd.com/careers-home/jobs/70666" target="_blank" class="apply-btn">→ Apply at AMD</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">Adobe</div>
+    <div class="job-title">2026 AI/ML Intern — Machine Learning Engineer</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 San Jose, CA</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Work on production ML systems at one of the world's leading creative software companies. Summer 2026.</div>
+    <a href="https://careers.adobe.com/us/en/job/R158493/2026-AI-ML-Intern-Machine-Learning-Engineer" target="_blank" class="apply-btn">→ Apply at Adobe</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">NVIDIA</div>
+    <div class="job-title">Deep Learning / AI Developer Technology Intern</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Santa Clara, CA</span>
+      <span class="tag tag-pay">💰 $62/hr</span>
+    </div>
+    <div class="job-desc">Multiple AI roles open: Deep Learning Internships, AI for Chip Design, Developer Technology-AI. NVIDIA is the defining company of the AI hardware era.</div>
+    <a href="https://www.nvidia.com/en-us/about-nvidia/careers/internships/" target="_blank" class="apply-btn">→ Apply at NVIDIA</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">Roblox</div>
+    <div class="job-title">ML Engineer Intern — Recommendation Systems</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 San Mateo, CA</span>
+      <span class="tag tag-pay">💰 $64/hr</span>
+    </div>
+    <div class="job-desc">Build recommendation systems used by 70M+ daily users. Strong ML fundamentals, Python, and experience with deep learning frameworks required.</div>
+    <a href="https://careers.roblox.com" target="_blank" class="apply-btn">→ Apply at Roblox</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">Salesforce</div>
+    <div class="job-title">Summer 2026 Intern — Applied Scientist</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Boston, MA</span>
+      <span class="tag tag-pay">💰 $54/hr</span>
+    </div>
+    <div class="job-desc">Applied science at one of the world's largest enterprise software companies. Summer 2026. Research-to-product focus.</div>
+    <a href="https://careers.salesforce.com" target="_blank" class="apply-btn">→ Apply at Salesforce</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">Scale AI</div>
+    <div class="job-title">ML Research Intern</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Remote / NYC</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Generative AI, post-training methods, scalable oversight, synthetic data pipelines, red teaming, and evaluation science. For students graduating Fall 2026 or Spring 2027.</div>
+    <a href="https://scale.com/careers/4606060005" target="_blank" class="apply-btn">→ Apply at Scale AI</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">MERL — Mitsubishi Electric Research Labs</div>
+    <div class="job-title">AI/ML Research Intern</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Cambridge, MA</span>
+      <span class="tag tag-pay">💰 $6,000–$8,000/month</span>
+      <span class="tag tag-rolling">Flexible 2026 dates</span>
+    </div>
+    <div class="job-desc">Cutting-edge research on efficient and sustainable AI, edge AI, and energy-efficient ML systems. One of the highest-paying research internships available.</div>
+    <a href="https://www.merl.com/employment/internship-openings" target="_blank" class="apply-btn">→ Apply at MERL</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">Rivian</div>
+    <div class="job-title">AI, Machine Learning & Data Science Intern — Summer 2026</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Multiple locations</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Work on AI/ML systems for electric vehicles. Interesting intersection of machine learning and real-world hardware and transportation.</div>
+    <a href="https://careers.rivian.com/careers-home/jobs/27354" target="_blank" class="apply-btn">→ Apply at Rivian</a>
+  </div>
+
+  <div class="job-card" data-cat="ai">
+    <div class="job-company">Booz Allen Hamilton</div>
+    <div class="job-title">Applied AI Intern</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Washington, DC</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Government and defense AI applications. Strong for students interested in national security, policy-adjacent tech, and large-scale ML systems.</div>
+    <a href="https://careers.boozallen.com" target="_blank" class="apply-btn">→ Apply at Booz Allen</a>
+  </div>
+
+  <!-- DATA SCIENCE -->
+  <div class="section-title" data-section="data">📊 Data Science</div>
+
+  <div class="job-card" data-cat="data">
+    <div class="job-company">Two Sigma</div>
+    <div class="job-title">Data Scientist Internship — Summer 2026</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 New York, NY (SoHo)</span>
+      <span class="tag tag-pay">💰 Top-tier pay</span>
+    </div>
+    <div class="job-desc">10-week internship at a top quantitative hedge fund. Single focused project with assigned mentor, culminating in final presentation. Technical/quantitative degree required (CS, stats, econ, chemistry, etc.).</div>
+    <a href="https://careers.twosigma.com/careers/JobDetail/New-York-New-York-United-States-Data-Scientist-Internship-Summer-2026/13585" target="_blank" class="apply-btn">→ Apply at Two Sigma</a>
+  </div>
+
+  <div class="job-card" data-cat="data">
+    <div class="job-company">Atlassian</div>
+    <div class="job-title">Data Science Intern — Summer 2026</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Seattle, WA</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Data science work on products used by millions of developers worldwide — Jira, Confluence, Trello. Strong Python and SQL expected.</div>
+    <a href="https://join.atlassian.com/atlassian-talent-community/jobs/20962" target="_blank" class="apply-btn">→ Apply at Atlassian</a>
+  </div>
+
+  <div class="job-card" data-cat="data">
+    <div class="job-company">Siemens Healthineers</div>
+    <div class="job-title">2026 Software & Data Science Internship</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Cary, NC</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Healthcare/medical data science at one of the world's largest medical technology companies. Real-world health impact. Summer 2026.</div>
+    <a href="https://careers.siemens-healthineers.com/global/en/job/R-23658/2026-Software-Data-Science-Internships" target="_blank" class="apply-btn">→ Apply at Siemens</a>
+  </div>
+
+  <div class="job-card" data-cat="data">
+    <div class="job-company">Royal Caribbean Group</div>
+    <div class="job-title">2026 Summer Internship — Data Analytics & AI</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Miramar, FL</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">For students pursuing CS, Data Science, or IT with graduation date Dec 2026 or May 2027. Analytics and AI work at a global hospitality/travel company.</div>
+    <a href="https://www.royalcaribbeangroup.com/careers" target="_blank" class="apply-btn">→ Apply at Royal Caribbean</a>
+  </div>
+
+  <div class="job-card" data-cat="data">
+    <div class="job-company">Massachusetts Life Sciences Center</div>
+    <div class="job-title">Data Science Internship Program 2026–27</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Massachusetts</span>
+      <span class="tag tag-pay">💰 Paid</span>
+      <span class="tag tag-rolling">Rolling — no deadline</span>
+    </div>
+    <div class="job-desc">4-month placement in a life sciences company. Bachelor's level eligible. Rolling applications — no deadline means apply anytime. Increases availability of data science talent in biotech/pharma.</div>
+    <a href="https://www.masslifesciences.com/programs/datascienceinternshipchallenge/" target="_blank" class="apply-btn">→ Apply at MLSC</a>
+  </div>
+
+  <!-- CS / SWE -->
+  <div class="section-title" data-section="cs">💻 Computer Science / Software Engineering</div>
+
+  <div class="job-card" data-cat="cs">
+    <div class="job-company">TikTok</div>
+    <div class="job-title">Software Engineer Project Intern — Summer 2026</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 San Jose, CA</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">12-week full-time commitment. Work on systems used by 1B+ users daily. Strong CS fundamentals and data structures required.</div>
+    <a href="https://careers.tiktok.com" target="_blank" class="apply-btn">→ Apply at TikTok</a>
+  </div>
+
+  <div class="job-card" data-cat="cs">
+    <div class="job-company">Qualcomm</div>
+    <div class="job-title">Software Engineering Internship — Summer 2026</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Seattle, WA</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Requires enrollment in CS, CE, or EE degree program. Semiconductor + software intersection. Qualcomm powers most of the world's smartphones.</div>
+    <a href="https://careers.qualcomm.com" target="_blank" class="apply-btn">→ Apply at Qualcomm</a>
+  </div>
+
+  <div class="job-card" data-cat="cs">
+    <div class="job-company">Western Digital</div>
+    <div class="job-title">Software Engineer Intern — Summer 2026</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 San Jose, CA</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Storage and hardware company with a strong CS internship program. Good for students interested in systems-level software development.</div>
+    <a href="https://careers.westerndigital.com" target="_blank" class="apply-btn">→ Apply at Western Digital</a>
+  </div>
+
+  <div class="job-card" data-cat="cs">
+    <div class="job-company">General Dynamics IT</div>
+    <div class="job-title">Software Developer Intern</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Albany, NY</span>
+      <span class="tag tag-pay">💰 Paid</span>
+    </div>
+    <div class="job-desc">Defense tech and government IT. Good for students interested in national security software. GDIT supports mission-critical systems across the US government.</div>
+    <a href="https://gdit.com/careers" target="_blank" class="apply-btn">→ Apply at GDIT</a>
+  </div>
+
+  <!-- QUANT -->
+  <div class="section-title" data-section="quant">📈 Quantitative Finance</div>
+
+  <div class="job-card" data-cat="quant">
+    <div class="job-company">Citadel Securities</div>
+    <div class="job-title">Quantitative Research Analyst Intern</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 New York, NY</span>
+      <span class="tag tag-pay">💰 $125/hr</span>
+    </div>
+    <div class="job-desc">The most competitive and highest-paying undergrad internship in the industry. Requires exceptional mathematics, statistics, and programming. If you can get this, you're at the top of the market.</div>
+    <a href="https://www.citadelsecurities.com/careers/" target="_blank" class="apply-btn">→ Apply at Citadel Securities</a>
+  </div>
+
+  <!-- RESEARCH / REU -->
+  <div class="section-title" data-section="research">🔬 Research Programs & NSF REU</div>
+
+  <div class="job-card" data-cat="research">
+    <div class="job-company">UT Austin / TACC</div>
+    <div class="job-title">Cyberinfrastructure Research REU — HPC, AI, Data Science</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Austin, TX</span>
+      <span class="tag tag-pay">💰 $6,300 stipend + housing + meals + travel</span>
+      <span class="tag tag-deadline">⚠️ Deadline: April 1, 2026</span>
+    </div>
+    <div class="job-desc">9-week NSF-funded program. 10 undergraduate students per cohort. Topics: HPC, AI, data-intensive computing, visualization. Fully funded — stipend, housing, $700 meal card, and travel all included. Apply NOW.</div>
+    <a href="https://tacc.utexas.edu/education/undergraduates-graduates/reu/" target="_blank" class="apply-btn">→ Apply at TACC REU</a>
+  </div>
+
+  <div class="job-card" data-cat="research">
+    <div class="job-company">UMBC</div>
+    <div class="job-title">Online Big Data Analytics in Science & Engineering REU</div>
+    <div class="job-meta">
+      <span class="tag tag-remote">🌐 Fully Remote</span>
+      <span class="tag tag-pay">💰 NSF Funded</span>
+    </div>
+    <div class="job-desc">June 1–July 24, 2026. Big data, data science, HPC across atmospheric science, mechanical engineering, and medicine. Conducted entirely online — no travel required. Multi-disciplinary teams using cutting-edge collaboration tools.</div>
+    <a href="https://bigdatareu.umbc.edu/" target="_blank" class="apply-btn">→ Apply at UMBC REU</a>
+  </div>
+
+  <div class="job-card" data-cat="research">
+    <div class="job-company">University of Rochester</div>
+    <div class="job-title">Data Science REU — Computational Methods for Music, Media & Minds</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Rochester, NY</span>
+      <span class="tag tag-pay">💰 NSF Funded</span>
+    </div>
+    <div class="job-desc">May 26–Aug 1, 2026. On-campus research experience in computational data science. Apply via NSF ETAP portal — search "University of Rochester" to find the application.</div>
+    <a href="https://www.rochester.edu/College/kearnscenter/undergraduate/reu/index.html" target="_blank" class="apply-btn">→ Apply at U of Rochester</a>
+  </div>
+
+  <div class="job-card" data-cat="research">
+    <div class="job-company">Brown University — Kempner Institute</div>
+    <div class="job-title">AI for Computational Creativity REU</div>
+    <div class="job-meta">
+      <span class="tag tag-loc">📍 Providence, RI</span>
+      <span class="tag tag-pay">💰 $6,300 stipend + housing + travel</span>
+      <span class="tag tag-deadline">Deadline passed — watch for 2027</span>
+    </div>
+    <div class="job-desc">9-week fully funded residential program. Research on creative generative models, detecting AI-generated content, AI for game playing, UX for creative AI. Set a reminder for August 2026 when 2027 apps open.</div>
+    <a href="https://aireu.cs.brown.edu/" target="_blank" class="apply-btn">→ View Program</a>
+  </div>
+
+</div>
+
+<script>
+function filterJobs(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if (cat === 'all') {
+    document.querySelectorAll('.job-card').forEach(c => c.style.display = '');
+    document.querySelectorAll('[data-section]').forEach(s => s.style.display = '');
+    return;
+  }
+  document.querySelectorAll('.job-card').forEach(c => {
+    c.style.display = c.dataset.cat === cat ? '' : 'none';
+  });
+  document.querySelectorAll('[data-section]').forEach(s => {
+    s.style.display = s.dataset.section === cat ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
